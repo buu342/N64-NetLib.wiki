@@ -1,3 +1,7 @@
+This page will serve as a basic introduction to the world of game networking. If you already know all of these topics, feel free to skip it.
+
+# Network Architectures
+
 Multiplayer games come in two main formats: Peer to Peer and Client+Server.
 
 In a Peer to Peer system, players are keeping track of all information of the game at all times. For this to be possible, a lot of work needs to be done synchronizing the game state between players. For instance, it a player presses the A button, this data is sent over the wire and the game will not detect this input until all other players receive this information and agree that the button was pressed (otherwise, the two games would go out of sync). This isn't very ideal for most multiplayer games because it means that the player with the slowest connection holds everyone back, but at least everyone is able to agree on what state the game world is in at all times. Another problem is that it can be difficult to prevent cheating: Since all players need to be completely synchronized, that means that players will require access to information they should probably not have.
