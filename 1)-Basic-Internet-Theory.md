@@ -12,12 +12,16 @@ Without getting into the specifics of the implementations, TCP offers reliabilit
 
 # Prediction and Interpolation
 
-In the example regarding player positions, you would be right to think "wait, doesn't that mean that if a player stops receiving position update packets, and then receives some after a second, that players will basically be constantly teleporting from place to place?". 
+In the example regarding player positions, you would be right to think "wait, doesn't that mean that if a player stops receiving position update packets, and then receives some after a second, that to them it will look like everyone is teleporting from place to place?". 
 
-Correct, and so games solve this by trying to guess where everything is going to be in the future, and correcting it later.
+Correct, and so games solve this by trying to guess where everything is going to be in the future, and correcting it later if necessary (because 90% of the time, it'll be correct). It would feel weird if you pressed the jump button but your character only jumps after receiving confirmation from the server (which could be significantly delayed). So instead, clientside, your character will perform a jump even though it hasn't received confirmation from the server. In the cases where it is wrong, the server will tell you so and your character will go back to where they were before attempting the jump.
+
+Usually, a game server will be running at a fixed time step, (for instance, 30 ticks), and information will be relayed to all clients at this speed. But a game will usually be running at a framerate higher than the tickrate of the server, and so everything shown on a client's screen is a tick or two reality as doing so lets you interpolate smoothly the positions of objects between ticks. This might sound bad, but every game engine which allows for you to have whatever framerate you want *already works like this* and you probably never noticed.
+
+Finally, one other problem you might have is that a client will shoot an object on their screen, but this data takes time to arrive to the server, which means that the positions of what was shot might no longer be where it was. Games solve this by having the server actually keep a record of the position of objects for a second or two, and then rolling back the simulation with the timestamp of the packet to check if it agrees with the client. 
 
 # Further reading
 
 If you want a more comprehensive understanding of what goes into internet connectivity in games, I would recommend the following articles:
-* [Source Multiplayer Networking](https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking) - This article covers how networking works in the Source Engine, and delves deeper into the topics of interpolation, prediction, and lag compensation. The source engine is also source-available, so you can read their implementation.
+* [Source Multiplayer Networking](https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking) - This article covers how networking works in the Source Engine, and delves deeper into the topics of interpolation, prediction, and lag compensation. The source engine is also [source-available](https://github.com/ValveSoftware/source-sdk-2013), so you can read their implementation.
 * [I Shot You First: Networking the Gameplay of Halo: Reach](https://www.youtube.com/watch?v=h47zZrqjgLc) - A comprehensive overview of the sort of challenges a developer might face in realtime game networking.
