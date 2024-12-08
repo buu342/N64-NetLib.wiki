@@ -4,19 +4,19 @@ In a Peer to Peer system, players are keeping track of all information of the ga
 
 So games tend to opt for the Client+Server model. Instead, we have a central server that is running the game, and clients (players) all connect to this one server. This server is the arbiter who decides what is right and wrong, and is able to decide what information clients are privy to. Clients run their own version of the game, and periodically tell the server what is going on in their game. The server will then validate this information and send it to everyone else if necessary.
 
-### TCP vs UDP
+# TCP vs UDP
 
 To communicate over the internet, there are two main networking protocols: TCP (Transmission Control Protocol) and UDP (User Datagram Protocol).
 
 Without getting into the specifics of the implementations, TCP offers reliability, while UDP doesn't. Packets sent over the internet might arrive to their destination out of order, or might not arrive at all, so TCP will buffer packets to ensure everything arrives exactly as it was intended. Unfortunately, this makes TCP unsuitable for real-time games (not turn-based games), as speed is traded off for reliability. In a realtime game, packet reliability is not as important: for example if the game is constantly telling you the current position of a player, it doesn't really matter if you receive an old packet or don't receive anything at all for a few milliseconds because you are going to receive a more up-to-date player position packet in the very-near future.
 
-### Prediction and Interpolation
+# Prediction and Interpolation
 
 In the example regarding player positions, you would be right to think "wait, doesn't that mean that if a player stops receiving position update packets, and then receives some after a second, that players will basically be constantly teleporting from place to place?". 
 
 Correct, and so games solve this by trying to guess where everything is going to be in the future, and correcting it later.
 
-### Further reading
+# Further reading
 
 If you want a more comprehensive understanding of what goes into internet connectivity in games, I would recommend the following articles:
 * [Source Multiplayer Networking](https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking) - This article covers how networking works in the Source Engine, and delves deeper into the topics of interpolation, prediction, and lag compensation. The source engine is also source-available, so you can read their implementation.
