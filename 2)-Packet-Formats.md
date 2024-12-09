@@ -1,1 +1,115 @@
-TODO
+Before covering the packet format, some there's some key points to go over. The N64NL network stack uses UDP communication for everything, and this presents a problem for reliability. So the N64NL packet system implements two solutions for this: Sequence numbers and packet flags.
+
+# Sequence numbers
+
+In networking, there's a famous hypothetical called the "Two Generals Problem". In essence, you have two generals need to coordinate the attack on an enemy territory, but they are only able to communicate over an unreliable channel using a messenger. If only one army attacks, the battle is lost. But if both attack at the same time, they win.
+
+If general A sends general B a message with the date and time of the attack, there's a risk that the messenger is killed during the delivery and B never receives the information, meaning A attacks alone and loses. So one easy solution is to require B to send an acknowledgement message. But if B sends the acknowledgement and that message is lost, B attacks alone and loses. So you could require A to send an ack of the ack, but that has the same pitfall...
+
+The approach used in this networking library is to use the concept of "Sequence Numbers". In essence, every packet needs an acknowledgement, and for every few seconds it doesn't receive an acknowledgement it will resend the packet until the acknowledgement arrives. When a connection is established the client and server will have a "Sequence Number" which is local to them (for instance, the client could start at 1 and the server at 100). Both the client and the server will also have a "Remote Sequence Number", which is the highest sequence number of all received packets thus far. When a packet is sent, the local sequence number and the remote sequence number is written on the packet, and afterwards the local sequence number is incremented.
+
+Here's an example communication:
+1. A client sends a packet to the server with Sequence Number 1, and increments it to 2.
+2. The server receives this packet and checks its Remote Sequence Number (which is initialized to 0). Since the received packet has a SN larger than the server's RSN, the server's RSN value is set to 1.
+3. The server replies back by sending a packet with SN 100 and RSN 1. The server's SN is incremented to 101.
+4. The client receives this packet and checks its RSN (which is initialized to 0). Since the received packet has a SN larger than the client's RSN, the client's RSN value is set to 100.
+5. The client replies back by sending a packet with SN 2 and RSN 100.
+6. The server receives this packet and checks its RSN (which is 1). Since the received packet has a SN larger than the server's RSN, the server's RSN value is set to 2.
+7. The server replies back by sending a packet with SN 101 and RSN 2. The server's SN is incremented to 102.
+
+This system works fine if every time we send a packet, we receive exactly one back. But sometimes a server can send three or four packets at once, and we might only need to send one back. So the solution to this is that both the client and the server will keep a copy of all packets that were received, and when sending a packet, it will also append a bitfield that represents the last N sequence numbers it received. For example, let's say a client received 4 packets with sequence number 100, 101, 103, and 104. When the client finally gets the chance to reply back, it will send a packet with the remote sequence number 104 and a bitfield with `0000 1101`: 
+* The first bit (the right-most one) is `1`, meaning that the client also acks packet 103 (104 - 1).
+* The second bit is 0, meaning that the client did not receive packet 102
+* The third bit is `1`, meaning that the client also acks packet 101 (104 - 3).
+* The fourth bit is `1`, meaning that the client also acks packet 100 (104 - 4).
+
+When the server receives this packet from the client, it will know which packets were successfully acknowledged and resend the packet that wasn't. 
+
+Of course, special care needs to be taken for handling overflow. For instance, if your sequence numbers are 16-bit, and you receive a packet with the number 65535, and afterwards another with the number 0, number 0 should be considered higher.
+
+The sequence numbers used by this networking stack are 16 bit. This means that only 17 packets can be acked by a single packet, so if too many packets aren't acked back (or they are resent too many times without an acknowledgement), the connection is considered dead.
+
+The browser application and example server code all use a "UDPHandler" object which deals with all of this sequence number stuff for you. 
+
+# Packet flags
+
+The following flags can be appended to packets:
+
+* `UNRELIABLE - 0x01` - This packet does not require an ack, and will never be resent.
+* `EXPLICITACK - 0x02` - This packet requires a reply back in the form of an actual acknowledgement packet (as opposed to using the sequence number system). More on this in a bit. 
+
+# Packet Formats
+
+There are two types of packets used in the N64NL stack: Server64 (S64 for short) and NetLib packets.
+
+:warning: All packets need to be under 4096 bytes.
+
+:warning: All data in these packets are stored in big endian format. 
+
+## Server64 Packet
+
+These packets are used by the NetLib Browser in order for users to be able to find and search for servers. It is exclusively for server on server communication, and exceptionally for clients performing a discovery ping on a server. **These packets will never be used in an N64 ROM.**
+
+Because the pinging of the master server (and subsequently of servers we want to discover) does not require a constant ping pong of packets, S64 packets tend to use the `EXPLICITACK` flag as opposed to using the sequence number system described above.
+
+The packet format is as follows:
+```
+Packet header - 3 bytes containing 'S', '6', '4'
+Packet version - 1 byte (currently 1)
+Flags - 1 byte
+Local sequence number - 2 bytes
+Remote sequence number  - 2 bytes
+Ack bitfield - 2 bytes
+Type string length - 1 byte
+Type string - N bytes (N was provided by the type string length field)
+Data length - 2 byte
+Data - M bytes (M was provided by the data length field)
+```
+
+### List of S64 Packet Types
+
+The following is a list of all used packet types.
+
+#### ACK
+Works as an explicit ack for packets with `EXPLICITACK` flags.
+
+#### REGISTER
+Used by servers to register themselves with the master server. Should contain:
+```
+Port number - 4 bytes 
+ROM name length - 4 bytes
+ROM name (string) - N bytes (N was provided by the ROM name length field).
+ROM hash length - 4 bytes
+ROM hash (SHA-256) - M bytes (M was provided by the ROM hash length field).
+```
+
+The master server can also send this packet type back to a server if it needs the server to register itself again. In this scenario, there will be no data appended to the packet.
+
+#### LIST
+Used by clients to request a list of servers from the master server.
+
+#### DOWNLOAD
+Used by clients to request a file download from the master server. Should contain:
+```
+ROM hash - N bytes (N was provided by the data length field of the S64 packet). Should be a collection of bytes representing a SHA-256 hash.
+```
+
+When received by the master server, it will echo back a packet with the same type. If the ROM is not available for download, no data will be appended. Otherwise, the following data is appended:
+```
+File size (in bytes) - 4 bytes 
+Size of downloadable chunks (in bytes) - 4 bytes
+```
+
+#### FILEDATA
+Used by clients to request a specific file chunk. Should contain:
+```
+Chunk number - 4 bytes
+```
+
+The master server will echo back a packet with the same type. If the file doesn't exist or a bad chunk number is provided, no data is appended. Otherwise, the following data is appended:
+```
+Chunk number - 4 bytes
+```
+
+
+## NetLib Packet
