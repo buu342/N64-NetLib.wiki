@@ -138,7 +138,7 @@ Sent by clients to the master server when a file is done downloading.
 
 ## NetLib Packet
 
-NetLib packets are used exclusively by communication between N64's and game servers. When writing a game ROM, this is pretty much everything you will need to worry about. You should never use the `EXPLICIT` ack flag, as the client and server should be constantly heartbeating one another.
+NetLib packets are used exclusively by communication between N64's and game servers. When writing a game ROM, this is pretty much everything you will need to worry about. You should never need to use the `EXPLICITACK` flag, as the client and server should be constantly heartbeating one another.
 
 NetLib packets have a "Recipients bitfield", which is used to specify which clients should receive the packet. Upon joining a server, a player should be given a client number, and when sending packets, the intended recipient of the packet is stored in a bit field (So, if the packet is intended for the player with client number 1, the first bit is set. If the packet is intended for the player with client number 2, the second bit is set, etc...). Packets with the recipient number 0 are meant for the server only.
 
