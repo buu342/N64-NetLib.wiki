@@ -157,4 +157,4 @@ Data - N bytes (N was provided by the data length field)
 ```
 
 ### List of NetLib Packet Types
-Packet types in NetLib packets are stored as an number, and are defined on a per-game basis. Packet type `0` is used exclusively for packets with `EXPLICITACK` flags / heartbeats, all other numbers from 1 to 255 are free to use.
+Packet types in NetLib packets are stored as an number, and are defined on a per-game basis. Packet type `0` is used exclusively for packets with `EXPLICITACK` flags / heartbeats (these packet will have no data appended), all other numbers from 1 to 255 are free to use.
