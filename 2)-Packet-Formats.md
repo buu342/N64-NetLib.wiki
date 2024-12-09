@@ -48,7 +48,7 @@ There are two types of packets used in the N64NL stack: Server64 (S64 for short)
 
 ## Server64 Packet
 
-These packets are used by the NetLib Browser in order for users to be able to find and search for servers. It is exclusively for server on server communication, and exceptionally for clients performing a discovery ping on a server. **These packets will never be used in an N64 ROM.**
+These packets are used by the NetLib Browser in order for users to be able to find and search for servers. It is exclusively for master server on server communication, client on master server communication, and exceptionally for clients performing a discovery ping on a server. **These packets will never be used in an N64 ROM.**
 
 Because the pinging of the master server (and subsequently of servers we want to discover) does not require a constant ping pong of packets, S64 packets tend to use the `EXPLICITACK` flag as opposed to using the sequence number system described above.
 
