@@ -68,7 +68,7 @@ Data - M bytes (M was provided by the data length field)
 
 ### List of S64 Packet Types
 
-The following is a list of all used packet types.
+The following is a list of all used packet types. When writing a server, you will only need to worry about the `ACK`, `REGISTER`, `HEARTBEAT` and `DISCOVER` packet types. Despite that, all packet types are shown here for completeness sake.
 
 #### ACK
 Works as an explicit ack for packets with `EXPLICITACK` flags.
@@ -87,6 +87,23 @@ The master server can also send this packet type back to a server if it needs th
 
 #### HEARTBEAT
 Sent by servers to the master server to remind the master server that they exist. 
+
+#### DISCOVER
+Sent by clients to the server so that they can check if the server exists. The packet should contain:
+```
+Identifier length - 4 bytes
+Identifier - N bytes (N was provided by the identifier length field).
+```
+
+The server will echo back a packet with the same type. This packet will contain the following:
+```
+Identifier length - 4 bytes
+Identifier (should be the same as the received packet) - N bytes (N was provided by the identifier length field).
+Server name length - 4 bytes
+Server name (string) - M bytes (M was provided by the server name length field).
+Player count - 4 bytes
+Max players supported - 4 bytes
+```
 
 #### LIST
 Used by clients to request a list of servers from the master server.
@@ -119,21 +136,25 @@ File chunk data - N bytes (N was provided by the data size field)
 #### FILEDONE
 Sent by clients to the master server when a file is done downloading.
 
-#### DISCOVER
-Sent by clients to the server so that they can check if the server exists. The packet should contain:
-```
-Identifier length - 4 bytes
-Identifier - N bytes (N was provided by the identifier length field).
-```
-
-The server will echo back a packet with the same type. This packet will contain the following:
-```
-Identifier length - 4 bytes
-Identifier (should be the same as the received packet) - N bytes (N was provided by the identifier length field).
-Server name length - 4 bytes
-Server name (string) - M bytes (M was provided by the server name length field).
-Player count - 4 bytes
-Max players supported - 4 bytes
-```
-
 ## NetLib Packet
+
+NetLib packets are used exclusively by communication between N64's and game servers. When writing a game ROM, this is pretty much everything you will need to worry about. You should never use the `EXPLICIT` ack flag, as the client and server should be constantly heartbeating one another.
+
+NetLib packets have a "Recipients bitfield", which is used to specify which clients should receive the packet. Upon joining a server, a player should be given a client number, and when sending packets, the intended recipient of the packet is stored in a bit field (So, if the packet is intended for the player with client number 1, the first bit is set. If the packet is intended for the player with client number 2, the second bit is set, etc...). Packets with the recipient number 0 are meant for the server only.
+
+The packet format is as follows:
+```
+Packet header - 3 bytes containing 'N', 'L', 'P'
+Packet version - 1 byte (currently 1)
+Type number - 1 byte
+Flags - 1 byte
+Local sequence number - 2 bytes
+Remote sequence number  - 2 bytes
+Ack bitfield - 2 bytes
+Recipients bitfield - 4 bytes
+Data length - 2 byte
+Data - N bytes (N was provided by the data length field)
+```
+
+### List of NetLib Packet Types
+Packet types in NetLib packets are stored as an number, and are defined on a per-game basis. Packet type `0` is used exclusively for packets with `EXPLICITACK` flags / heartbeats, all other numbers from 1 to 255 are free to use.
