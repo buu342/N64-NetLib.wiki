@@ -85,6 +85,9 @@ ROM hash (SHA-256) - M bytes (M was provided by the ROM hash length field).
 
 The master server can also send this packet type back to a server if it needs the server to register itself again. In this scenario, there will be no data appended to the packet.
 
+#### HEARTBEAT
+Sent by servers to the master server to remind the master server that they exist. 
+
 #### LIST
 Used by clients to request a list of servers from the master server.
 
@@ -109,7 +112,28 @@ Chunk number - 4 bytes
 The master server will echo back a packet with the same type. If the file doesn't exist or a bad chunk number is provided, no data is appended. Otherwise, the following data is appended:
 ```
 Chunk number - 4 bytes
+Data size - 4 bytes
+File chunk data - N bytes (N was provided by the data size field)
 ```
 
+#### FILEDONE
+Sent by clients to the master server when a file is done downloading.
+
+#### DISCOVER
+Sent by clients to the server so that they can check if the server exists. The packet should contain:
+```
+Identifier length - 4 bytes
+Identifier - N bytes (N was provided by the identifier length field).
+```
+
+The server will echo back a packet with the same type. This packet will contain the following:
+```
+Identifier length - 4 bytes
+Identifier (should be the same as the received packet) - N bytes (N was provided by the identifier length field).
+Server name length - 4 bytes
+Server name (string) - M bytes (M was provided by the server name length field).
+Player count - 4 bytes
+Max players supported - 4 bytes
+```
 
 ## NetLib Packet
