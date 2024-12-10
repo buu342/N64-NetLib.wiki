@@ -7,7 +7,7 @@ This is relatively easy, just drag and drop the `netlib.c` and `netlib.h` files 
 If you are using Libultra, NetLib will also require your project to have UNFLoader's USB library as well. Grab the `usb.c` and `usb.h` file from [here](https://github.com/buu342/N64-UNFLoader/tree/master/USB%2BDebug%20Library).
 
 ## Libdragon
-Libdragon already includes the USB library, so no need to add it to your project. You will, however, need to uncomment the line `//#define LIBDRAGON  1` in `netlib.h`.
+Libdragon already includes the USB library, so no need to add it to your project. You will, however, need to uncomment the line `#define LIBDRAGON  1` in `netlib.h`.
 
 # Sending Packets
 Every packet needs to have a type value associated with them, as this will allow the server to know what type of information you are sending. I recommend keeping an enumeration somewhere with the list of packet types and using this throughout your program. A packet type is any number from 1 to 255 (0 is reserved for heartbeat packets), it is up to you to decide them!
