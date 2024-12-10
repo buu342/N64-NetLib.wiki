@@ -48,7 +48,7 @@ NetLib provides the `netlib_callback_disconnect` function to allow you to regist
 7. If you haven't, go through the resources in the [Further Reading](1%29-Basic-Internet-Theory#further-reading) section of the first page.
 
 # The Importance of Volatile
-The `volatile` keyword in C is important when it comes to multi-threaded software in C, and when writing multiplayer games for the N64, it is no different.
+The `volatile` keyword in C is important when it comes to multi-threaded software in C, and when writing multiplayer games for the N64 it is no different.
 
 Fetching values from memory is a process that takes time, so CPUs contain a small bit of internal memory called the "cache". Variables are stored in this cache while the code is executing, and then the CPU will only write back all of the values in its cache to RAM when it deems necessary. This is much faster than the CPU reading the value and writing it to RAM every time. The big downside of this is that if the value in RAM changes due to some outside force (for instance, a different thread changing it), the CPU has no way of knowing about this and runs the risk of overwriting this value when writing back the cache to RAM. The `volatile` keyword in a variable tells the compiler to make no assumptions about the state of this variable at any time, meaning that the CPU will avoid caching this value and will read and write to it directly from RAM. This will make accessing these variables slow, so use with care!
 
