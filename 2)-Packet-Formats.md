@@ -36,7 +36,7 @@ The browser application and example server code all use a "UDPHandler" object wh
 The following flags can be appended to packets:
 
 * `UNRELIABLE - 0x01` - This packet does not require an ack, and will never be resent.
-* `EXPLICITACK - 0x02` - This packet requires a reply back in the form of an actual acknowledgement packet (as opposed to using the sequence number system). More on this in a bit. 
+* `EXPLICITACK - 0x02` - This packet requires an immediate reply back in the form of an actual acknowledgement packet (as opposed to using the sequence number system). More on this in a bit. 
 
 # Packet Formats
 
