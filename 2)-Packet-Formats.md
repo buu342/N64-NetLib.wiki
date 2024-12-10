@@ -2,7 +2,7 @@ Before covering the packet format, some there's some key points to go over. The 
 
 # Sequence numbers
 
-In networking, there's a famous hypothetical called the "[Two Generals Problem](https://en.wikipedia.org/wiki/Two_Generals%27_Problem)". In essence, you have two generals need to coordinate the attack on an enemy territory, but they are only able to communicate over an unreliable channel using a messenger. If only one army attacks, the battle is lost. But if both attack at the same time, they win.
+In networking, there's a famous hypothetical called the "[Two Generals' Problem](https://en.wikipedia.org/wiki/Two_Generals%27_Problem)". In essence, you have two generals need to coordinate the attack on an enemy territory, but they are only able to communicate over an unreliable channel using a messenger. If only one army attacks, the battle is lost. But if both attack at the same time, they win.
 
 If general A sends general B a message with the date and time of the attack, there's a risk that the messenger is killed during the delivery and B never receives the information, meaning A attacks alone and loses. So one easy solution is to require B to send an acknowledgement message. But if B sends the acknowledgement and that message is lost, B attacks alone and loses. So you could require A to send an ack of the ack, but that has the same pitfall...
 
