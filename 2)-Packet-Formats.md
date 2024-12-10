@@ -62,7 +62,7 @@ Remote sequence number  - 2 bytes
 Ack bitfield - 2 bytes
 Type string length - 1 byte
 Type string - N bytes (N was provided by the type string length field)
-Data length - 2 byte
+Data length - 2 bytes
 Data - M bytes (M was provided by the data length field)
 ```
 
