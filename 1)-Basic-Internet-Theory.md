@@ -24,7 +24,7 @@ Usually, a game server will be running at a fixed time step, (for instance, 30 t
 
 Finally, one other problem you might have is that a client will shoot an object on their screen, but this data takes time to arrive to the server, which means that the positions of what was shot might no longer be where the client saw it. Games solve this by having the server actually keep a record of the position of objects for a second or two, and then rolling back the simulation with the timestamp of the packet to check if it agrees with the client. The game server can't just trust the client blindly, because the client could be cheating.
 
-# Further reading
+# Further Reading
 
 If you want a more comprehensive understanding of what goes into internet connectivity in games, I would recommend the following articles:
 * [Gabriel Gambetta's Fast-Paced Multiplayer series](https://www.gabrielgambetta.com/client-server-game-architecture.html) - A series of articles that covers what goes into implementing a real-time multiplayer game. It provides lots of visuals and sample source code.
