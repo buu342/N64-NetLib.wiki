@@ -27,7 +27,7 @@ When the server receives this packet from the client, it will know which packets
 
 Of course, special care needs to be taken for handling overflow. For instance, if your sequence numbers are 16-bit, and you receive a packet with the number 65535, and afterwards another with the number 0, number 0 should be considered higher.
 
-The sequence numbers used by this networking stack are 16 bit. This means that only 17 packets can be acked by a single packet, so if too many packets aren't acked back (or they are resent too many times without an acknowledgement), the connection is considered dead.
+The sequence numbers used by this networking stack are 16 bit. This means that only 17 packets can be acked by a single packet, so if too many packets aren't acked back (or they are resent too many times without an acknowledgement), the packet is considered completely lost.
 
 The browser application and example server code all use a "UDPHandler" object which deals with all of this sequence number stuff for you. 
 
