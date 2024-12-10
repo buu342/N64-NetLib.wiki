@@ -27,5 +27,6 @@ Finally, one other problem you might have is that a client will shoot an object 
 # Further reading
 
 If you want a more comprehensive understanding of what goes into internet connectivity in games, I would recommend the following articles:
-* [Source Multiplayer Networking](https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking) - This article covers how networking works in the Source Engine, and delves deeper into the topics of interpolation, prediction, and lag compensation. The source engine is also [source-available](https://github.com/ValveSoftware/source-sdk-2013), so you can read their implementation.
-* [I Shot You First: Networking the Gameplay of Halo: Reach](https://www.youtube.com/watch?v=h47zZrqjgLc) - A comprehensive overview of the sort of challenges a developer might face in realtime game networking.
+* [Gabriel Gambetta's Fast-Paced Multiplayer series](https://www.gabrielgambetta.com/client-server-game-architecture.html) - A series of articles that covers what goes into implementing a real-time multiplayer game. It provides lots of visuals and sample source code.
+* [Source Multiplayer Networking](https://developer.valvesoftware.com/wiki/Source_Multiplayer_Networking) - This article covers how networking works in the Source Engine, and also delves into the topics of interpolation, prediction, and lag compensation. The source engine is also [source-available](https://github.com/ValveSoftware/source-sdk-2013), so you can read their implementation.
+* [I Shot You First: Networking the Gameplay of Halo: Reach](https://www.youtube.com/watch?v=h47zZrqjgLc) - A comprehensive overview of the sort of challenges a developer might face in real-time game networking when two clients don't agree on the outcome of an action.
