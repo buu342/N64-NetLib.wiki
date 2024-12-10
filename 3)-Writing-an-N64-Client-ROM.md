@@ -34,7 +34,7 @@ NetLib provides the concept of "Client Numbers" built into it to help you identi
 The client number should be something which is sent to you by the server and not something you self identify. 
 
 # Timeouts
-The only way to know if the connection to the server is still alive is by constantly pinging it. A heartbeat system should be used for this. Packet type 0 is reserved specifically for this. You can embed data in the heartbeat packet if you want!
+The only way to know if the connection to the server is still alive is by constantly pinging it. A heartbeat system should be used for this, of which packet type 0 is reserved specifically for. You can embed data in the heartbeat packet if you want!
 
 NetLib provides the `netlib_callback_disconnect` function to allow you to register a function to execute when the game has gone X milliseconds without receiving any packets from the server (this should be something relatively large, like 5000 milliseconds) so that the player can know that the connection has been lost. Similarly, you can use `netlib_callback_reconnect` to register a function for when the connection has been re-established after a disconnect. 
 
