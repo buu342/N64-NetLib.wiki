@@ -42,10 +42,9 @@ NetLib provides the `netlib_callback_disconnect` function to allow you to regist
 1. Never ever ever **ever** trust the client, they could be cheating. The server should be the final arbiter if what is right and wrong. 
 2. If you project does not use [a tick system](https://youtu.be/B-9yvTn2SCQ?t=751), and you intend on having a real-time multiplayer game, this should probably be one of the first things you implement in your engine before tackling multiplayer.
 3. Avoid sending too many packets too quickly. You might end up triggering the server router's congestion avoidance which will slow down all traffic it receives (to avoid DDoSing, for instance). 
-4. You should only send clients position updates of objects that they can see. This ties into point 1 and 3. 
-5. Packets do not employ any compression. If you need to regularly send large amounts of data, consider using compression.
-6. Not all packets are important. For instance, if you are constantly sending the server position updates, you should consider using the `UNRELIABLE` flag because if one of those packets goes missing it won't matter as a more up-to-date value will arrive soon.
-7. If you haven't, go through the resources in the [Further Reading](1%29-Basic-Internet-Theory#further-reading) section of the first page.
+4. Packets do not employ any compression. If you need to regularly send large amounts of data, consider using compression.
+5. Not all packets are important. For instance, if you are constantly sending the server position updates, you should consider using the `UNRELIABLE` flag because if one of those packets goes missing it won't matter as a more up-to-date value will arrive soon.
+6. If you haven't, go through the resources in the [Further Reading](1%29-Basic-Internet-Theory#further-reading) section of the first page.
 
 # The Importance of Volatile
 The `volatile` keyword in C is important when it comes to multi-threaded software in C, and when writing multiplayer games for the N64 it is no different.
