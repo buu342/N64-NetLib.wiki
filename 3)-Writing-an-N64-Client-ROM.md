@@ -36,7 +36,10 @@ The client number should be something which is sent to you by the server and not
 # Timeouts
 The only way to know if the connection to the server is still alive is by constantly pinging it. A heartbeat system should be used for this, of which packet type 0 is reserved specifically for. You can embed data in the heartbeat packet if you want! My recommendation is to only send heartbeats if the server sends you a heartbeat packet specifically.
 
-NetLib provides the `netlib_callback_disconnect` function to allow you to register a function to execute when the game has gone X milliseconds without receiving any packets from the server (this should be something relatively large, like 5000 milliseconds) so that the player can know that the connection has been lost. Similarly, you can use `netlib_callback_reconnect` to register a function for when the connection has been re-established after a disconnect. 
+NetLib provides the `netlib_callback_disconnect` function to allow you to register a function to execute when the game has gone X milliseconds without receiving any packets from the server (this should be something relatively large, like 5000 milliseconds) so that the player can know that the connection has been lost. Similarly, you can use `netlib_callback_reconnect` to register a function for when the connection has been re-established after a disconnect.
+
+# Shutting Down
+Some cartridges tend to freeze up when the USB buffer is left with unserviced data in them, and the only way to fix it is to unplug the USB and plug it back in. It is a good idea to provide users with a "disconnect" option in the game where the USB buffers can be cleared safely after some time has passed (as the server will probably have sent some packets when the player pressed the disconnect button). 
 
 # General Recommendations
 1. Never ever ever **ever** trust the client, they could be cheating. The server should be the final arbiter if what is right and wrong. 
