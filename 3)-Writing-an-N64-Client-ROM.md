@@ -41,6 +41,8 @@ NetLib provides the `netlib_callback_disconnect` function to allow you to regist
 # Shutting Down
 Some cartridges tend to freeze up when the USB buffer is left with unserviced data in them, and the only way to fix it is to unplug the USB and plug it back in. It is a good idea to provide users with a "disconnect" option in the game where the USB buffers can be cleared safely after some time has passed (as the server will probably have sent some packets when the player pressed the disconnect button). 
 
+I did not add any safe disconnect option in the example games, but it shouldn't be very difficult to add some in. Just a matter of polling netlib for a few seconds (I recommend 5) to ensure the player has been properly disconnected from the game.
+
 # General Recommendations
 1. Never ever ever **ever** trust the client, they could be cheating. The server should be the final arbiter if what is right and wrong. 
 2. If you project does not use [a tick system](https://youtu.be/B-9yvTn2SCQ?t=751), and you intend on having a real-time multiplayer game, this should probably be one of the first things you implement in your engine before tackling multiplayer.
