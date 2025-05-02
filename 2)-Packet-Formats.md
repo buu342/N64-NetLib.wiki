@@ -120,21 +120,7 @@ File size (in bytes) - 4 bytes
 Size of downloadable chunks (in bytes) - 4 bytes
 ```
 
-#### FILEDATA
-Used by clients to request a specific file chunk. Should contain:
-```
-Chunk number - 4 bytes
-```
-
-The master server will echo back a packet with the same type. If the file doesn't exist or a bad chunk number is provided, no data is appended. Otherwise, the following data is appended:
-```
-Chunk number - 4 bytes
-Data size - 4 bytes
-File chunk data - N bytes (N was provided by the data size field)
-```
-
-#### FILEDONE
-Sent by clients to the master server when a file is done downloading.
+Afterwards, the user is expected to allow a TCP socket to be opened to the master server for the file to be downloaded.
 
 ## NetLib Packet
 
