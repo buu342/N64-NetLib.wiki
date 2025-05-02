@@ -120,7 +120,7 @@ File size (in bytes) - 4 bytes
 Size of downloadable chunks (in bytes) - 4 bytes
 ```
 
-Afterwards, the user is expected to allow a TCP socket to be opened to the master server for the file to be downloaded. The user is expected to receive `ceil(F/C)` chunks of size C (where `F` is the filesize and `C` is the chunk size in the previous packet).
+Afterwards, the user is expected to allow a TCP socket to be opened to the master server for the file to be downloaded. The user SHOULD receive `ceil(F/C)` chunks of size C (where `F` is the filesize and `C` is the chunk size in the previous packet).
 
 ## NetLib Packet
 
