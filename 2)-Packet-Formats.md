@@ -1,4 +1,4 @@
-Before covering the packet format, some there's some key points to go over. The N64NL network stack uses UDP communication for everything, and this presents a problem for reliability. So the N64NL packet system implements two solutions for this: Sequence numbers and packet flags.
+Before covering the packet format, some there's some key points to go over. The N64NL network stack uses UDP communication for everything (with the exception of file downloads from the master server), and this presents a problem for reliability. So the N64NL packet system implements two solutions for this: Sequence numbers and packet flags.
 
 # Sequence numbers
 
