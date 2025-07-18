@@ -42,7 +42,7 @@ The following flags can be appended to packets:
 
 There are two types of packets used in the N64NL stack: Server64 (S64 for short) and NetLib packets.
 
-:warning: All packets need to be under 4096 bytes.
+:warning: All packets should be no more than 4096 bytes.
 
 :warning: All data in these packets are stored in big endian format. 
 
