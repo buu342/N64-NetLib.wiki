@@ -8,24 +8,24 @@ If general A sends general B a message with the date and time of the attack, the
 
 The approach used in this networking library is to use the concept of "Sequence Numbers". In essence, every packet needs an acknowledgement, and for every few seconds it doesn't receive an acknowledgement it will resend the packet until the acknowledgement arrives. When a connection is established the client and server will have a "Sequence Number" which is local to them (for instance, the client could start at 1 and the server at 100). Both the client and the server will also have a "Remote Sequence Number", which is the highest sequence number of all received packets thus far. When a packet is sent, the local sequence number and the remote sequence number is written on the packet, and afterwards the local sequence number is incremented.
 
-Here's an example communication:
-1. A client sends a packet to the server with Sequence Number 1, and increments it to 2.
-2. The server receives this packet and checks its Remote Sequence Number (which is initialized to 0). Since the received packet has a SN larger than the server's RSN, the server's RSN value is set to 1.
-3. The server replies back by sending a packet with SN 100 and RSN 1. The server's SN is incremented to 101.
-4. The client receives this packet and checks its RSN (which is initialized to 0). Since the received packet has a SN larger than the client's RSN, the client's RSN value is set to 100.
-5. The client replies back by sending a packet with SN 2 and RSN 100.
+Here's an example communication. In this example, the Client starts with LSN at 1 and RSN at 0, while the Server starts with LSN at 100 and RSN at 0:
+1. A client sends a packet to the server with Local Sequence Number 1, and after the packet is sent, they increment their LSN to 2.
+2. The server receives this packet and checks its Remote Sequence Number (which is initialized to 0). Since the received packet has a LSN larger than the server's RSN, the server's RSN value is set to 1.
+3. The server replies back by sending a packet with LSN 100 and RSN 1. The server's SN is incremented to 101.
+4. The client receives this packet and checks its RSN (which is initialized to 0). Since the received packet has a LSN larger than the client's RSN, the client's RSN value is set to 100.
+5. The client replies back by sending a packet with LSN 2 and RSN 100 (incrementing the LSN to 3 afterwards).
 6. The server receives this packet and checks its RSN (which is 1). Since the received packet has a SN larger than the server's RSN, the server's RSN value is set to 2.
-7. The server replies back by sending a packet with SN 101 and RSN 2. The server's SN is incremented to 102.
+7. The server replies back by sending a packet with LSN 101 and RSN 2. The server's LSN is incremented to 102.
 
-This system works fine if every time we send a packet, we receive exactly one back. But sometimes a server can send three or four packets at once, and we might only need to send one back. So the solution to this is that both the client and the server will keep a copy of all packets that were received, and when sending a packet, it will also append a bitfield that represents the last N sequence numbers it received. For example, let's say a client received 4 packets with sequence number 100, 101, 103, and 104. When the client finally gets the chance to reply back, it will send a packet with the remote sequence number 104 and a bitfield with `0000 1101`: 
+This system works fine if every time we send a packet, we receive exactly one back. But sometimes a server can send three or four packets at once, and we might only need to send one back. So the solution to this is that both the client and the server will keep a copy of all packets that were received, and when sending a packet, it will also append a bitfield that represents the last N sequence numbers it received. For example, let's say a client received 4 packets with sequence number 100, 101, 103, and 104. When the client finally gets the chance to reply back, it will send a packet with the remote sequence number 104 and a bitfield with `0000 1101` (In this example we are using an 8-bit bitfield): 
 * The first bit (the right-most one) is `1`, meaning that the client also acks packet 103 (104 - 1).
-* The second bit is 0, meaning that the client did not receive packet 102
+* The second bit is `0`, meaning that the client did not receive packet 102
 * The third bit is `1`, meaning that the client also acks packet 101 (104 - 3).
 * The fourth bit is `1`, meaning that the client also acks packet 100 (104 - 4).
 
 When the server receives this packet from the client, it will know which packets were successfully acknowledged and resend the packet that wasn't. 
 
-Of course, special care needs to be taken for handling overflow. For instance, if your sequence numbers are 16-bit, and you receive a packet with the number 65535, and afterwards another with the number 0, number 0 should be considered higher.
+Of course, special care needs to be taken for handling overflow. For instance, if your sequence numbers are 16-bit, and you receive a packet with the number 65535, and afterwards another with the number 0, number 0 should be considered higher (and so should 1, 2, 3, etc...).
 
 The sequence numbers used by this networking stack are 16 bit. This means that only 17 packets can be acked by a single packet, so if too many packets aren't acked back (or they are resent too many times without an acknowledgement), the packet is considered completely lost.
 
