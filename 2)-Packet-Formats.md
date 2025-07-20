@@ -38,11 +38,13 @@ The following flags can be appended to packets:
 * `UNRELIABLE - 0x01` - This packet does not require an ack, and will never be resent.
 * `EXPLICITACK - 0x02` - This packet requires an immediate reply back in the form of an actual acknowledgement packet (as opposed to using the sequence number system). More on this in a bit. 
 
+:warning: When using the unreliable flag, ignore all sequence number logic. This means: do not increment your local sequence number when sending it, and do not read the RSN/bitfield of packets you receive with this flag.
+
 # Packet Formats
 
 There are two types of packets used in the N64NL stack: Server64 (S64 for short) and NetLib packets.
 
-:warning: All packets should be no more than 4096 bytes.
+:warning: All packets should be smaller or equal to 4096 bytes.
 
 :warning: All data in these packets are stored in big endian format. 
 
