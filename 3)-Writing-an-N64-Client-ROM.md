@@ -15,7 +15,7 @@ Every packet needs to have a type value associated with them, as this will allow
 To start writing a packet, use the `netlib_start` function to begin writing a packet with a specific type. After calling the start function, you append data to the packet using the `netlib_writeX` functions as many times as you need (be it to write bytes, ints, floats, strings...). You can optionally set flags on a packet using `netlib_setflags`. A packet will have a flag value of 0 by default, meaning it will use sequence numbers to manage acknowledgements.
 
 To finally send the packet, you have three options:
-1. `netlib_broadcast` - Send this packet directly to all connected players, ignoring any validation from the server. This should obviously only be used for unimportant data.
+1. `netlib_broadcast` - Send this packet directly to all connected players, ignoring any validation from the server. This should obviously only be used for unimportant data. Reading data from these packets should be as robust as possible, to ensure that malicious clients don't crash your game with a bad packet.
 2. `netlib_send` - Send this packet to a specific player, ignoring any validation from the server. This is good for things like team chat, where you only want specific players to know about some information.
 3. `netlib_sendtoserver` - Send this packet to the server.
 
