@@ -17,15 +17,25 @@ Here's an example communication. In this example, the Client starts with LSN at 
 6. The server receives this packet and checks its RSN (which is 1). Since the received packet has a SN larger than the server's RSN, the server's RSN value is set to 2.
 7. The server replies back by sending a packet with LSN 101 and RSN 2. The server's LSN is incremented to 102.
 
-This system works fine if every time we send a packet, we receive exactly one back. But sometimes a server can send three or four packets at once, and we might only need to send one back. So the solution to this is that both the client and the server will keep a copy of all packets that were received, and when sending a packet, it will also append a bitfield that represents the last N sequence numbers it received. For example, let's say a client received 4 packets with sequence number 100, 101, 103, and 104. When the client finally gets the chance to reply back, it will send a packet with the remote sequence number 104 and a bitfield with `0000 1101` (In this example we are using an 8-bit bitfield): 
+:warning: Special care needs to be taken for handling overflow. For instance, if your sequence numbers are 16-bit, and you receive a packet with the number 65535, and afterwards another with the number 0, number 0 should be considered higher (and so should 1, 2, 3, etc...).
+
+This system works fine if every time we send a packet, we receive exactly one back. But sometimes a server can send three or four packets at once, and we might only need to send one back. So the solution to this is that both the client and the server will keep a copy of all packets that were received, and when sending a packet, it will also append the list of all previously received numbers. However, since each sequence number is 16-bits, we'll be quickly wasting space listing old sequence numbers.
+
+Because the sequence numbers are sent in sequential order, we can leverage this by storing this list in a bitfield. The Remote Sequence Number always contains the last largest received packet number, so we can use a bitfield that represents the last N sequence numbers we have received. For example, let's say a client received 4 packets with sequence number 100, 101, 103, and 104. When the client finally gets the chance to reply back, it will send a packet with the remote sequence number 104 and a bitfield with `0000 1101` (In this example we are using an 8-bit bitfield for legibility): 
 * The first bit (the right-most one) is `1`, meaning that the client also acks packet 103 (104 - 1).
-* The second bit is `0`, meaning that the client did not receive packet 102
+* The second bit is `0`, meaning that the client did not receive packet 102 (104 - 2)
 * The third bit is `1`, meaning that the client also acks packet 101 (104 - 3).
 * The fourth bit is `1`, meaning that the client also acks packet 100 (104 - 4).
 
 When the server receives this packet from the client, it will know which packets were successfully acknowledged and resend the packet that wasn't. 
 
-Of course, special care needs to be taken for handling overflow. For instance, if your sequence numbers are 16-bit, and you receive a packet with the number 65535, and afterwards another with the number 0, number 0 should be considered higher (and so should 1, 2, 3, etc...).
+When the client receives a new packet from the server and updates their RSN, the bitfield also needs to be updated. Using the previous example, if the client receives a packet with the number 105, we update the RSN first, and then update the bitfield to `0001 1011`, since:
+* The first bit (the right-most one) is `1`, meaning that the client also acks packet 104 (105 - 1).
+* The second bit is `1`, meaning that the client also acks packet 103 (105 - 2).
+* The third bit is `0`, meaning that the client still has not received packet 102 (105 - 3).
+* etc...
+
+If the client receives the missing packet 102 from the server, the RSN is not updated (since 102 < 105), but the bitfield for the next packet to be sent should be updated to set the bit corresponding to 102 to `1`.
 
 The sequence numbers used by this networking stack are 16 bit. This means that only 17 packets can be acked by a single packet, so if too many packets aren't acked back (or they are resent too many times without an acknowledgement), the packet is considered completely lost.
 
