@@ -136,7 +136,7 @@ Afterwards, the user is expected to allow a TCP socket to be opened to the maste
 
 ## NetLib Packet
 
-NetLib packets are used exclusively by communication between N64's and game servers. When writing a game ROM, this is pretty much everything you will need to worry about. You should never need to use the `EXPLICITACK` flag, as the client and server should be constantly heartbeating one another.
+NetLib packets are used exclusively by communication between N64's and game servers. When writing a game ROM, this is pretty much everything you will need to worry about. You should never need to use the `EXPLICITACK` flag, as the client and server should be constantly heartbeating one another (unless you are doing one-sided communication, like downloading a file).
 
 NetLib packets have a "Recipients bitfield", which is used to specify which clients should receive the packet. Upon joining a server, a player should be given a client number, and when sending packets, the intended recipient of the packet is stored in a bit field (So, if the packet is intended for the player with client number 1, the first bit is set. If the packet is intended for the player with client number 2, the second bit is set, etc...). Packets with the recipient number 0 are meant for the server only.
 
