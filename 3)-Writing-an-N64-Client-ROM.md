@@ -20,6 +20,7 @@ To finally send the packet, you have three options:
 3. `netlib_sendtoserver` - Send this packet to the server.
 
 :warning: Packets have a max size of 4096, going over this will throw an error/cause a buffer overflow. UDP packets are more likely to be lost the bigger they are, so ideally try to keep them under 512 bytes. If large packets need to be sent, compress them or split them into parts.
+
 :warning: Reading data from packets should be as robust as possible, to ensure that malicious clients don't crash your game with a bad packet.
 
 # Receiving Packets
