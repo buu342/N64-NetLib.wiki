@@ -10,7 +10,7 @@ The approach used in this networking library is to use the concept of "Sequence 
 
 Here's an example communication. In this example, the Client starts with LSN at 1 and RSN at 0, while the Server starts with LSN at 100 and RSN at 0:
 1. A client sends a packet to the server with Local Sequence Number 1, and after the packet is sent, they increment their LSN to 2.
-2. The server receives this packet and checks its Remote Sequence Number (which is initialized to 0). Since the received packet has a LSN larger than the server's RSN, the server's RSN value is set to 1.
+2. The server receives this packet and checks its Remote Sequence Number (which is initialized to 0). Since the received packet has a LSN larger than the server's RSN, the server's RSN value is set to 1 (the value in the packet).
 3. The server replies back by sending a packet with LSN 100 and RSN 1. The server's SN is incremented to 101.
 4. The client receives this packet and checks its RSN (which is initialized to 0). Since the received packet has a LSN larger than the client's RSN, the client's RSN value is set to 100.
 5. The client replies back by sending a packet with LSN 2 and RSN 100 (incrementing the LSN to 3 afterwards).
